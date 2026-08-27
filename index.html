@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tour Virtual · Instituto Polivalente Lamani</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg-deep: #0a1410;
+    --bg: #0f1a14;
+    --panel: rgba(13, 22, 18, 0.82);
+    --panel-solid: #0d1812;
+    --border: rgba(212, 165, 116, 0.22);
+    --border-strong: rgba(212, 165, 116, 0.45);
+    --accent: #d4a574;
+    --accent-bright: #f0d2a5;
+    --accent-2: #8aa876;
+    --fg: #f4ede0;
+    --muted: #9b9488;
+    --muted-2: #6b655c;
+  }
+  
+  * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%; width: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--fg);
+    font-family: 'Outfit', sans-serif;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  
+  .font-display { font-family: 'Marcellus', serif; letter-spacing: 0.06em; }
+  
+  /* === Splash Screen === */
+  #splash {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--bg-deep);
+    overflow: hidden;
+    transition: opacity 1s ease;
+  }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: var(--splash-bg);
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.15);
+    animation: splashZoom 24s ease-in-out infinite alternate;
+  }
+  #splash::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at center, rgba(10,20,16,0.35) 0%, rgba(10,20,16,0.85) 80%),
+      linear-gradient(180deg, rgba(10,20,16,0.6) 0%, rgba(10,20,16,0.3) 40%, rgba(10,20,16,0.95) 100%);
+  }
+  @keyframes splashZoom {
+    0% { transform: scale(1.15) translate(0, 0); }
+    100% { transform: scale(1.28) translate(-1.5%, -1.5%); }
+  }
+  
+  .splash-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 2rem;
+    max-width: 90vw;
+  }
+  .splash-line {
+    width: 60px; height: 1px;
+    background: var(--accent);
+    margin: 1.5rem auto;
+    animation: lineGrow 1.5s ease 0.3s both;
+  }
+  @keyframes lineGrow {
+    from { transform: scaleX(0); opacity: 0; }
+    to { transform: scaleX(1); opacity: 1; }
+  }
+  .splash-title {
+    font-size: clamp(1.8rem, 6vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    text-shadow: 0 4px 30px rgba(0,0,0,0.6);
+    animation: fadeUp 1.2s ease 0.6s both;
+    margin: 0;
+  }
+  .splash-subtitle {
+    font-size: clamp(0.9rem, 2.8vw, 1.4rem);
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    margin-top: 0.8rem;
+    animation: fadeUp 1.2s ease 0.9s both;
+  }
+  .splash-tag {
+    margin-top: 1.2rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.25em;
+    animation: fadeUp 1.2s ease 1.1s both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .btn-start {
+    margin-top: 3rem;
+    padding: 1rem 3rem;
+    background: transparent;
+    color: var(--accent-bright);
+    border: 1px solid var(--accent);
+    font-family: 'Marcellus', serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    animation: fadeUp 1.2s ease 1.3s both;
+  }
+  .btn-start::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.25), transparent);
+    transition: left 0.8s ease;
+  }
+  .btn-start:hover::before { left: 100%; }
+  .btn-start:hover {
+    background: rgba(212, 165, 116, 0.08);
+    color: var(--accent-bright);
+    box-shadow: 0 8px 40px rgba(212, 165, 116, 0.18);
+  }
+  
+  /* === Main App === */
+  #app {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.3s;
+  }
+  #app.show { opacity: 1; }
+  
+  header.top-bar {
+    position: relative; z-index: 30;
+    padding: 0.85rem 1.2rem;
+    background: linear-gradient(180deg, rgba(10,20,16,0.88) 0%, rgba(10,20,16,0.4) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 0.7rem; }
+  .brand-mark {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Marcellus', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    background: rgba(212, 165, 116, 0.06);
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    font-family: 'Marcellus', serif;
+    font-size: clamp(0.78rem, 1.4vw, 1.1rem);
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+  .brand-text p {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    margin: 0.15rem 0 0;
+    text-transform: uppercase;
+  }
+  .top-tag {
+    display: none;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    font-style: italic;
+    flex: 1;
+    text-align: center;
+  }
+  @media (min-width: 1024px) { .top-tag { display: block; } }
+  
+  .nav-btns { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 0.5rem 0.85rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex; align-items: center; gap: 0.4rem;
+    font-family: 'Outfit', sans-serif;
+  }
+  .nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-bright);
+    background: rgba(212, 165, 116, 0.06);
+  }
+  .nav-btn i { font-size: 0.85rem; }
+  @media (max-width: 768px) {
+    .nav-btn span { display: none; }
+    .nav-btn { padding: 0.5rem 0.65rem; }
+  }
+  
+  /* === Viewer === */
+  #viewer {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-deep);
+    touch-action: none;
+    cursor: grab;
+  }
+  #viewer:active { cursor: grabbing; }
+  
+  .img-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transform-origin: center center;
+    will-change: transform, opacity;
+    transition: opacity 0.45s ease;
+  }
+  
+  #viewer::after {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%);
+    z-index: 5;
+  }
+  
+  /* Hotspots */
+  #hotspots {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hotspot {
+    position: absolute;
+    width: 48px; height: 48px;
+    margin-left: -24px; margin-top: -24px;
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.4s ease;
+  }
+  .hotspot::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: rgba(212, 165, 116, 0.92);
+    border: 2px solid rgba(244, 237, 224, 0.9);
+    box-shadow: 0 0 0 0 rgba(212, 165, 116, 0.6);
+    animation: pulse 2.2s infinite;
+    transition: transform 0.3s ease;
+  }
+  .hotspot::after {
+    content: '';
+    position: absolute;
+    width: 38px; height: 38px;
+    border: 1px solid rgba(212, 165, 116, 0.45);
+    border-radius: 50%;
+    animation: ringPulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(212, 165, 116, 0.65); transform: scale(1); }
+    70% { box-shadow: 0 0 0 22px rgba(212, 165, 116, 0); transform: scale(1.1); }
+    100% { box-shadow: 0 0 0 0 rgba(212, 165, 116, 0); transform: scale(1); }
+  }
+  @keyframes ringPulse {
+    0% { transform: scale(0.7); opacity: 0.8; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+  .hotspot:hover::before { transform: scale(1.25); background: var(--accent-bright); }
+  .hotspot .label {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 10px;
+    background: rgba(13, 22, 18, 0.95);
+    color: var(--fg);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    font-family: 'Outfit', sans-serif;
+  }
+  .hotspot:hover .label, .hotspot:active .label { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+  .hotspot.hidden { opacity: 0; pointer-events: none; }
+  
+  /* Location info badge */
+  #location-info {
+    position: absolute;
+    bottom: 1.2rem; left: 1.2rem;
+    z-index: 20;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    padding: 0.85rem 1.2rem;
+    max-width: 320px;
+    border-left: 2px solid var(--accent);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  #location-info .label {
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  #location-info .name {
+    font-family: 'Marcellus', serif;
+    font-size: 1.25rem;
+    color: var(--fg);
+    margin-bottom: 0.2rem;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+  }
+  #location-info .desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  #location-info .index {
+    position: absolute;
+    top: 0.6rem; right: 0.9rem;
+    font-size: 0.62rem;
+    color: var(--muted-2);
+    letter-spacing: 0.2em;
+    font-family: 'Marcellus', serif;
+  }
+  
+  /* Zoom controls */
+  #zoom-controls {
+    position: absolute;
+    right: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .zoom-btn {
+    width: 44px; height: 44px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s ease;
+  }
+  .zoom-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-bright);
+    background: rgba(212, 165, 116, 0.08);
+  }
+  
+  /* Bottom nav */
+  #bottom-nav {
+    position: absolute;
+    bottom: 1.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex; gap: 0.3rem;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    padding: 0.4rem;
+  }
+  .step-btn {
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    padding: 0.55rem 1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: 'Outfit', sans-serif;
+  }
+  .step-btn:hover:not(:disabled) {
+    color: var(--accent-bright);
+    background: rgba(212, 165, 116, 0.06);
+  }
+  .step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  
+  /* Route bar */
+  #route-bar {
+    position: absolute;
+    bottom: 1.2rem; right: 1.2rem;
+    z-index: 20;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.9rem;
+    font-size: 0.66rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  #route-bar .current { color: var(--accent); font-family: 'Marcellus', serif; }
+  
+  /* Panels */
+  .panel-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 50;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+  .panel-overlay.show { opacity: 1; visibility: visible; }
+  
+  .side-panel {
+    position: fixed;
+    top: 0; right: 0;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    background: var(--panel-solid);
+    border-left: 1px solid var(--border);
+    z-index: 60;
+    transform: translateX(100%);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    padding: 2.2rem 1.6rem 3rem;
+  }
+  .side-panel.show { transform: translateX(0); }
+  .panel-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    width: 36px; height: 36px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s ease;
+  }
+  .panel-close:hover { border-color: var(--accent); color: var(--accent); }
+  
+  .panel-title {
+    font-family: 'Marcellus', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+  }
+  .panel-subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+  
+  /* Map nodes */
+  .map-container {
+    background: rgba(15, 26, 20, 0.5);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .map-row {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.45rem 0;
+    position: relative;
+  }
+  .map-node {
+    flex: 0 0 auto;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: 'Marcellus', serif;
+    z-index: 2;
+    position: relative;
+  }
+  .map-node.active {
+    background: var(--accent);
+    color: var(--bg-deep);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.2);
+  }
+  .map-node:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .map-connector {
+    position: absolute;
+    left: 17px; top: 38px;
+    width: 1px; height: 100%;
+    background: var(--border);
+    z-index: 1;
+  }
+  
+  /* Places list */
+  .place-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    background: rgba(15, 26, 20, 0.4);
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+    transition: all 0.25s ease;
+  }
+  .place-item:hover {
+    border-color: var(--accent);
+    background: rgba(212, 165, 116, 0.06);
+    transform: translateX(4px);
+  }
+  .place-item.active {
+    border-color: var(--accent);
+    background: rgba(212, 165, 116, 0.08);
+  }
+  .place-item .num {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Marcellus', serif;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .place-item.active .num { background: var(--accent); color: var(--bg-deep); }
+  .place-item .info .name { font-size: 0.88rem; color: var(--fg); margin-bottom: 0.15rem; }
+  .place-item .info .desc { font-size: 0.68rem; color: var(--muted); line-height: 1.4; }
+  
+  .info-section { margin-bottom: 1.5rem; }
+  .info-section h3 {
+    font-family: 'Marcellus', serif;
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+  .info-section p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .info-section strong { color: var(--fg); font-weight: 500; }
+  
+  /* Loading */
+  #loading {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-deep);
+    z-index: 40;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.5s ease;
+  }
+  #loading.hide { opacity: 0; pointer-events: none; }
+  .loader-ring {
+    width: 48px; height: 48px;
+    border: 2px solid rgba(212, 165, 116, 0.15);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading .text {
+    margin-top: 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  
+  /* Progress bar */
+  #progress {
+    position: absolute;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    z-index: 35;
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 10px rgba(212, 165, 116, 0.4);
+  }
+  
+  /* Side panel scrollbar */
+  .side-panel::-webkit-scrollbar { width: 4px; }
+  .side-panel::-webkit-scrollbar-track { background: transparent; }
+  .side-panel::-webkit-scrollbar-thumb { background: var(--border); }
+  
+  .map-container::-webkit-scrollbar { width: 3px; }
+  .map-container::-webkit-scrollbar-track { background: transparent; }
+  .map-container::-webkit-scrollbar-thumb { background: var(--border); }
+  
+  /* Hint toast */
+  .hint-toast {
+    position: absolute;
+    top: 1.5rem; left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 0.7rem 1.2rem;
+    text-align: center;
+    z-index: 30;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    max-width: 90%;
+    display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;
+  }
+  .hint-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hint-toast i { color: var(--accent); margin-right: 0.3rem; }
+  
+  /* Mobile adjustments */
+  @media (max-width: 640px) {
+    #location-info {
+      bottom: 5.5rem; left: 1rem; right: 1rem;
+      max-width: none;
+      padding: 0.6rem 0.9rem;
+    }
+    #location-info .name { font-size: 1.05rem; }
+    #location-info .desc { font-size: 0.7rem; }
+    #zoom-controls { right: 0.8rem; gap: 0.3rem; }
+    .zoom-btn { width: 40px; height: 40px; }
+    #bottom-nav { bottom: 0.8rem; }
+    #route-bar { display: none; }
+    .step-btn { padding: 0.5rem 0.8rem; font-size: 0.62rem; }
+    .hotspot { width: 56px; height: 56px; margin-left: -28px; margin-top: -28px; }
+    .hotspot::before { width: 20px; height: 20px; }
+    .hotspot::after { width: 46px; height: 46px; }
+    header.top-bar { padding: 0.65rem 0.8rem; }
+    .brand-mark { width: 32px; height: 32px; font-size: 0.75rem; }
+    .brand-text h1 { font-size: 0.72rem; }
+    .brand-text p { font-size: 0.52rem; letter-spacing: 0.3em; }
+    .side-panel { padding: 2rem 1.2rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <div class="splash-content">
+    <div class="splash-line"></div>
+    <h1 class="splash-title font-display">INSTITUTO POLIVALENTE LAMANI</h1>
+    <div class="splash-subtitle font-display">Tour Virtual 3D</div>
+    <p class="splash-tag">Explora nuestras instalaciones de manera interactiva</p>
+    <button class="btn-start" id="btn-start">Comenzar Recorrido</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app">
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-mark">IPL</div>
+      <div class="brand-text">
+        <h1>INSTITUTO POLIVALENTE LAMANI</h1>
+        <p>Tour Virtual</p>
+      </div>
+    </div>
+    <div class="top-tag">Explora nuestras instalaciones de manera interactiva</div>
+    <div class="nav-btns">
+      <button class="nav-btn" data-action="home"><i class="fa-solid fa-house"></i><span>Inicio</span></button>
+      <button class="nav-btn" data-action="map"><i class="fa-solid fa-map-location-dot"></i><span>Recorrido</span></button>
+      <button class="nav-btn" data-action="places"><i class="fa-solid fa-location-dot"></i><span>Lugares</span></button>
+      <button class="nav-btn" data-action="info"><i class="fa-solid fa-circle-info"></i><span>Información</span></button>
+      <button class="nav-btn" data-action="fullscreen"><i class="fa-solid fa-expand"></i><span>Pantalla</span></button>
+    </div>
+  </header>
+  
+  <div id="viewer">
+    <div id="progress" style="width: 5%"></div>
+    <div id="layer-a" class="img-layer"></div>
+    <div id="layer-b" class="img-layer" style="opacity: 0;"></div>
+    <div id="hotspots"></div>
+    <div id="location-info">
+      <div class="index"><span id="loc-num">01</span> / 20</div>
+      <div class="label">Ubicación Actual</div>
+      <div class="name" id="loc-name">Entrada Principal</div>
+      <div class="desc" id="loc-desc">Acceso principal al instituto.</div>
+    </div>
+    <div id="zoom-controls">
+      <button class="zoom-btn" id="zoom-in" title="Acercar"><i class="fa-solid fa-plus"></i></button>
+      <button class="zoom-btn" id="zoom-out" title="Alejar"><i class="fa-solid fa-minus"></i></button>
+      <button class="zoom-btn" id="zoom-reset" title="Restablecer vista"><i class="fa-solid fa-arrows-to-circle"></i></button>
+    </div>
+    <div id="bottom-nav">
+      <button class="step-btn" id="prev-btn"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+      <button class="step-btn" id="next-btn">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div id="route-bar">
+      <span>Recorrido</span>
+      <span class="current" id="route-current">01</span>
+      <span>·</span>
+      <span id="route-name">Entrada</span>
+    </div>
+    <div id="loading">
+      <div class="loader-ring"></div>
+      <div class="text">Cargando tour</div>
+    </div>
+    <div class="hint-toast" id="hint-toast">
+      <span><i class="fa-solid fa-hand-pointer"></i>Arrastra para explorar</span>
+      <span><i class="fa-solid fa-magnifying-glass-plus"></i>Rueda o pellizca para acercar</span>
+      <span><i class="fa-solid fa-circle-dot"></i>Toca los puntos dorados para avanzar</span>
+    </div>
+  </div>
+</div>
+
+<!-- Panel Overlay -->
+<div class="panel-overlay" id="panel-overlay"></div>
+
+<!-- Map Panel -->
+<aside class="side-panel" id="map-panel">
+  <button class="panel-close" data-close><i class="fa-solid fa-xmark"></i></button>
+  <div class="panel-subtitle">Mapa del Recorrido</div>
+  <h2 class="panel-title font-display">Ruta del Tour · 20 Ubicaciones</h2>
+  <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6;">
+    Sigue la ruta numerada para recorrer las instalaciones en orden lógico. Toca cualquier punto para saltar directamente a esa ubicación.
+  </p>
+  <div class="map-container" id="map-nodes"></div>
+</aside>
+
+<!-- Places Panel -->
+<aside class="side-panel" id="places-panel">
+  <button class="panel-close" data-close><i class="fa-solid fa-xmark"></i></button>
+  <div class="panel-subtitle">Lugares del Tour</div>
+  <h2 class="panel-title font-display">Instalaciones · 20 Lugares</h2>
+  <div id="places-list" style="margin-top: 1.2rem;"></div>
+</aside>
+
+<!-- Info Panel -->
+<aside class="side-panel" id="info-panel">
+  <button class="panel-close" data-close><i class="fa-solid fa-xmark"></i></button>
+  <div class="panel-subtitle">Información</div>
+  <h2 class="panel-title font-display">Instituto Polivalente Lamani</h2>
+  
+  <div class="info-section">
+    <h3>Sobre el Tour</h3>
+    <p>Este tour virtual te permite recorrer las 20 principales instalaciones del Instituto Polivalente Lamani de manera interactiva. Cada punto dorado te transporta suavemente al siguiente espacio, simulando un recorrido físico real por el campus.</p>
+  </div>
+  
+  <div class="info-section">
+    <h3>Controles Disponibles</h3>
+    <p><strong>Arrastrar:</strong> Mueve el cursor o el dedo para explorar cada fotografía.<br>
+    <strong>Zoom:</strong> Usa la rueda del mouse, pellizca en pantalla táctil o los botones + / − del panel derecho.<br>
+    <strong>Hotspots:</strong> Toca los puntos dorados pulsantes para avanzar al siguiente lugar.<br>
+    <strong>Restablecer:</strong> Vuelve a la vista inicial con el botón circular.<br>
+    <strong>Pantalla completa:</strong> Para una experiencia inmersiva total.</p>
+  </div>
+  
+  <div class="info-section">
+    <h3>Recorrido Completo</h3>
+    <p>El tour cubre 20 lugares del campus siguiendo una ruta lógica: entrada principal, pasillo central, gazibo, área de descanso, edificios principales, oficina administrativa, puerta lateral, mural institucional, edificio lateral, jardín con flores, área de la palmera, vista lateral con moto, estacionamiento de motocicletas, patio con motocicletas, área de llantas decorativas, patio general, baño de señoritas, bodega, aula STPI y aula de clases.</p>
+  </div>
+  
+  <div class="info-section">
+    <h3>Recomendaciones</h3>
+    <p>Para una mejor experiencia, usa auriculares, activa la pantalla completa y permite que cada transición se complete antes de avanzar. El recorrido está optimizado para funcionar en computadoras, tablets y teléfonos.</p>
+  </div>
+</aside>
+
+<script>
+// === Data: 20 locations ===
+const IMAGES = {
+  // Original 10
+  entrada: 'https://z-cdn-media.chatglm.cn/files/4f4ba560-8237-4db0-8374-7cabc0497e82.jpeg?auth_key=1887715574-9085f0a37b524642a5f5d9d4fb4b9408-0-0574958000e330de61bdf5b471ded9cd',
+  pasillo: 'https://z-cdn-media.chatglm.cn/files/51bf2a18-4012-4c1a-9624-e02cdaecf6fe.jpeg?auth_key=1887715574-949957e9f1944069a00ae63bb4c328b1-0-e9df3845ee5006eaf77c486b8a45f3d4',
+  gazibo: 'https://z-cdn-media.chatglm.cn/files/a973ff8f-db7e-4529-be53-83fd44d87be7.jpeg?auth_key=1887715574-454f7219c1c743779418070ba91a65c1-0-6c2a34beccfbca8a1853a612588d5fe7',
+  descanso: 'https://z-cdn-media.chatglm.cn/files/7abb2865-ac74-45ae-9b38-d8f3ce65ab20.jpeg?auth_key=1887715574-61f2c23e4ca946c29454c04c8442bc17-0-0532f345b145631f9830f21601a6f745',
+  edificios: 'https://z-cdn-media.chatglm.cn/files/32fd9705-d808-4281-aa77-2fd219456d21.jpeg?auth_key=1887715574-b86d5942ed3c441789ce5b0b79f48997-0-520c3f9aa5b16e30df41af0f8e5fbbca',
+  admin: 'https://z-cdn-media.chatglm.cn/files/c83eec7e-647e-41d6-b186-3df1ba0acab4.jpeg?auth_key=1887715574-b8f92f5ea87e4377ae690158b3dc5ac0-0-2116573785790458b58dd6d7ede86274',
+  puerta: 'https://z-cdn-media.chatglm.cn/files/7da97183-4e84-4381-a3f1-23361189aac1.jpeg?auth_key=1887715574-f54864dd856044aea7e71a8b735a7db6-0-92777420f7b2f004dd1f5a2ae7f0da5c',
+  mural: 'https://z-cdn-media.chatglm.cn/files/f36b63ab-7403-4318-b2d4-5aca1187d097.jpeg?auth_key=1887715574-eaf28799e1c742ebb524301b4ff9e527-0-455847cb36120f358033830d1c303323',
+  lateral: 'https://z-cdn-media.chatglm.cn/files/f1e4cdea-133d-4ec3-b40a-2d9c2de5a065.jpeg?auth_key=1887715574-8e9e4f13fdcd4795ac8df254175b73f9-0-933f84a5199a071742b69d8a520d6e56',
+  patio: 'https://z-cdn-media.chatglm.cn/files/9c0ea80b-4d9b-40a8-896a-f2e497ec08f0.jpeg?auth_key=1887715574-a5fb9e6f429443dabcf5a07dc71a5844-0-4008a9f9a027cf77348d6629916ebf5b',
+  // New 10
+  jardin: 'https://z-cdn-media.chatglm.cn/files/404f42a7-88b9-4ebe-8586-652be3ffb4b3.jpeg?auth_key=1887718366-b0f81eb767f74915b41fa4423e161859-0-7e7c82154b3f54f179de3343161e38e7',
+  palmera: 'https://z-cdn-media.chatglm.cn/files/fc5499f7-8c20-488e-8b89-74c9a4e3d5b0.jpeg?auth_key=1887718366-3da9b0b1179e4be987536f596d9576ac-0-48fdcc89d465909c68024498d9fc55e5',
+  vistamoto: 'https://z-cdn-media.chatglm.cn/files/d06455c7-ad22-447d-a22f-dee00d4977b6.jpeg?auth_key=1887718366-d37b51bfba2e4b8b81ba519dfd325850-0-43bf28a4e3833940a4c4e470cd8fb4db',
+  estacionamiento: 'https://z-cdn-media.chatglm.cn/files/6a40ea42-4b35-4bd2-bf5f-9a3cbeaa1986.jpeg?auth_key=1887718366-296f3c66ad8540778a5bb3017925e99b-0-7bf792ec5c5cf8252f0365009b2bff4c',
+  patiomotos: 'https://z-cdn-media.chatglm.cn/files/8edcf7b1-eda7-49ca-9b64-457b3085091d.jpeg?auth_key=1887718366-55924803e13b4827b2aff571adbfd785-0-c8a5a8d9b386d24a73efea5a574ba689',
+  llantas: 'https://z-cdn-media.chatglm.cn/files/1244b9c2-1f29-40d2-ab50-3356d43f6a4d.jpeg?auth_key=1887718366-1299d6c8f082495697d8616356d95a1e-0-4575558e9cf33a1abe6da7494d9ca13b',
+  bano: 'https://z-cdn-media.chatglm.cn/files/fc8df1e0-5ed9-4e51-b246-17164ec49525.jpeg?auth_key=1887718366-594052311361460688c3a03a2e13b238-0-9bc676357e252c1d11d97ddda6d61425',
+  bodega: 'https://z-cdn-media.chatglm.cn/files/4cf31863-d64b-495e-a570-d48538881908.jpeg?auth_key=1887718366-4babb75e45944f1bb80ae1d34863c955-0-fa944352fa26f040f2865ffcf48f0dba',
+  aulastpi: 'https://z-cdn-media.chatglm.cn/files/5cc5109b-ac23-4b9c-9c3e-ad1696673f54.jpeg?auth_key=1887718366-7c66e42cc0a741249b54c5840ace57aa-0-630711b8b299c0b90c74ba447db8674b',
+  aula: 'https://z-cdn-media.chatglm.cn/files/3a9c8fd7-f2d3-495b-84ad-6fb4e9734d4f.jpeg?auth_key=1887718366-45c238ccddf1437bbba84f7c91cec5db-0-f05a5f01561a4057647cb21a794f1d3c'
+};
+
+const LOCATIONS = [
+  // Original 10 (now part of 20-location tour)
+  {
+    id: 'entrada', num: 1, name: 'Entrada Principal',
+    desc: 'Acceso principal con arcón verde y blanco y puerta de hierro.',
+    image: IMAGES.entrada,
+    hotspots: [
+      { x: 0.50, y: 0.62, label: 'Avanzar al Pasillo', target: 'pasillo' }
+    ]
+  },
+  {
+    id: 'pasillo', num: 2, name: 'Pasillo Principal',
+    desc: 'Camino de cemento que conecta las áreas del instituto.',
+    image: IMAGES.pasillo,
+    hotspots: [
+      { x: 0.50, y: 0.68, label: 'Continuar a Edificios', target: 'edificios' },
+      { x: 0.22, y: 0.55, label: 'Gazibo', target: 'gazibo' }
+    ]
+  },
+  {
+    id: 'gazibo', num: 3, name: 'Gazibo',
+    desc: 'Estructura hexagonal verde con techo metálico y asientos.',
+    image: IMAGES.gazibo,
+    hotspots: [
+      { x: 0.50, y: 0.42, label: 'Área de Descanso', target: 'descanso' },
+      { x: 0.50, y: 0.86, label: 'Volver al Pasillo', target: 'pasillo' }
+    ]
+  },
+  {
+    id: 'descanso', num: 4, name: 'Área de Descanso',
+    desc: 'Zona con bancas de madera entre árboles y vegetación.',
+    image: IMAGES.descanso,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Avanzar a Edificios', target: 'edificios' },
+      { x: 0.50, y: 0.88, label: 'Volver al Gazibo', target: 'gazibo' }
+    ]
+  },
+  {
+    id: 'edificios', num: 5, name: 'Edificios Principales',
+    desc: 'Vista de las construcciones con decoración azul claro.',
+    image: IMAGES.edificios,
+    hotspots: [
+      { x: 0.42, y: 0.50, label: 'Oficina Administrativa', target: 'admin' },
+      { x: 0.78, y: 0.55, label: 'Edificio Lateral', target: 'lateral' },
+      { x: 0.50, y: 0.88, label: 'Volver al Pasillo', target: 'pasillo' }
+    ]
+  },
+  {
+    id: 'admin', num: 6, name: 'Oficina Administrativa',
+    desc: 'Edificio rosa y verde con puerta de vidrio y notificaciones.',
+    image: IMAGES.admin,
+    hotspots: [
+      { x: 0.28, y: 0.55, label: 'Puerta Lateral', target: 'puerta' },
+      { x: 0.78, y: 0.50, label: 'Mural Institucional', target: 'mural' },
+      { x: 0.50, y: 0.88, label: 'Volver a Edificios', target: 'edificios' }
+    ]
+  },
+  {
+    id: 'puerta', num: 7, name: 'Puerta Lateral',
+    desc: 'Acceso lateral con puerta roja de madera y ventanas con malla.',
+    image: IMAGES.puerta,
+    hotspots: [
+      { x: 0.50, y: 0.45, label: 'Mural Institucional', target: 'mural' },
+      { x: 0.50, y: 0.88, label: 'Volver a Administración', target: 'admin' }
+    ]
+  },
+  {
+    id: 'mural', num: 8, name: 'Mural Institucional',
+    desc: 'Mural conmemorativo "IPL 2024" y valores institucionales.',
+    image: IMAGES.mural,
+    hotspots: [
+      { x: 0.50, y: 0.62, label: 'Edificio Lateral', target: 'lateral' },
+      { x: 0.50, y: 0.85, label: 'Volver a Administración', target: 'admin' }
+    ]
+  },
+  {
+    id: 'lateral', num: 9, name: 'Edificio Lateral',
+    desc: 'Construcción auxiliar con puerta y ventana roja.',
+    image: IMAGES.lateral,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Avanzar al Jardín', target: 'jardin' },
+      { x: 0.50, y: 0.88, label: 'Volver al Mural', target: 'mural' }
+    ]
+  },
+  // New 10 locations
+  {
+    id: 'jardin', num: 10, name: 'Jardín con Flores',
+    desc: 'Árbol grande con flores rosa-rojas, vegetación y edificación de fondo.',
+    image: IMAGES.jardin,
+    hotspots: [
+      { x: 0.50, y: 0.52, label: 'Área de la Palmera', target: 'palmera' },
+      { x: 0.50, y: 0.88, label: 'Volver al Edificio Lateral', target: 'lateral' }
+    ]
+  },
+  {
+    id: 'palmera', num: 11, name: 'Área de la Palmera',
+    desc: 'Espacio exterior con palmera, edificio verde y casa blanca.',
+    image: IMAGES.palmera,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Vista Lateral con Moto', target: 'vistamoto' },
+      { x: 0.50, y: 0.88, label: 'Volver al Jardín', target: 'jardin' }
+    ]
+  },
+  {
+    id: 'vistamoto', num: 12, name: 'Vista Lateral con Moto',
+    desc: 'Edificio verde-blanco con puerta roja y motocicleta visible.',
+    image: IMAGES.vistamoto,
+    hotspots: [
+      { x: 0.50, y: 0.48, label: 'Estacionamiento de Motos', target: 'estacionamiento' },
+      { x: 0.50, y: 0.88, label: 'Volver a la Palmera', target: 'palmera' }
+    ]
+  },
+  {
+    id: 'estacionamiento', num: 13, name: 'Estacionamiento de Motos',
+    desc: 'Zona de aparcamiento con múltiples motocicletas y edificio rosa.',
+    image: IMAGES.estacionamiento,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Patio con Motocicletas', target: 'patiomotos' },
+      { x: 0.50, y: 0.88, label: 'Volver a Vista Lateral', target: 'vistamoto' }
+    ]
+  },
+  {
+    id: 'patiomotos', num: 14, name: 'Patio con Motocicletas',
+    desc: 'Patio abierto con casas de columnas azules, motos y llantas.',
+    image: IMAGES.patiomotos,
+    hotspots: [
+      { x: 0.78, y: 0.55, label: 'Área de Llantas Decorativas', target: 'llantas' },
+      { x: 0.50, y: 0.88, label: 'Volver al Estacionamiento', target: 'estacionamiento' }
+    ]
+  },
+  {
+    id: 'llantas', num: 15, name: 'Área de Llantas Decorativas',
+    desc: 'Llantas azules, verdes y rojas ordenadas en fila junto al muro.',
+    image: IMAGES.llantas,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Avanzar al Patio General', target: 'patio' },
+      { x: 0.50, y: 0.88, label: 'Volver al Patio con Motos', target: 'patiomotos' }
+    ]
+  },
+  {
+    id: 'patio', num: 16, name: 'Patio General',
+    desc: 'Área exterior con vegetación, árboles y vista de los edificios.',
+    image: IMAGES.patio,
+    hotspots: [
+      { x: 0.50, y: 0.45, label: 'Avanzar al Baño', target: 'bano' },
+      { x: 0.50, y: 0.88, label: 'Volver a las Llantas', target: 'llantas' }
+    ]
+  },
+  {
+    id: 'bano', num: 17, name: 'Baño de Señoritas',
+    desc: 'Entrada al baño femenino con marco azul y letrero identificativo.',
+    image: IMAGES.bano,
+    hotspots: [
+      { x: 0.50, y: 0.55, label: 'Avanzar a la Bodega', target: 'bodega' },
+      { x: 0.50, y: 0.88, label: 'Volver al Patio', target: 'patio' }
+    ]
+  },
+  {
+    id: 'bodega', num: 18, name: 'Bodega / Almacén',
+    desc: 'Espacio de almacenamiento con puertas negras y contenedores.',
+    image: IMAGES.bodega,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Avanzar al Aula STPI', target: 'aulastpi' },
+      { x: 0.50, y: 0.88, label: 'Volver al Baño', target: 'bano' }
+    ]
+  },
+  {
+    id: 'aulastpi', num: 19, name: 'Aula STPI',
+    desc: 'Salón de clases con mesas, sillas de colores y letrero "STPI".',
+    image: IMAGES.aulastpi,
+    hotspots: [
+      { x: 0.50, y: 0.50, label: 'Avanzar al Aula', target: 'aula' },
+      { x: 0.50, y: 0.88, label: 'Volver a la Bodega', target: 'bodega' }
+    ]
+  },
+  {
+    id: 'aula', num: 20, name: 'Aula de Clases',
+    desc: 'Aula con pupitres, mensajes "SOMOS" y "Educación" en las mesas.',
+    image: IMAGES.aula,
+    hotspots: [
+      { x: 0.50, y: 0.48, label: 'Reiniciar Tour', target: 'entrada' },
+      { x: 0.50, y: 0.88, label: 'Volver al Aula STPI', target: 'aulastpi' }
+    ]
+  }
+];
+
+const ORDER = ['entrada','pasillo','gazibo','descanso','edificios','admin','puerta','mural','lateral','jardin','palmera','vistamoto','estacionamiento','patiomotos','llantas','patio','bano','bodega','aulastpi','aula'];
+
+// === DOM ===
+const splash = document.getElementById('splash');
+const app = document.getElementById('app');
+const viewer = document.getElementById('viewer');
+const layerA = document.getElementById('layer-a');
+const layerB = document.getElementById('layer-b');
+const hotspotsContainer = document.getElementById('hotspots');
+const loading = document.getElementById('loading');
+const locName = document.getElementById('loc-name');
+const locDesc = document.getElementById('loc-desc');
+const locNum = document.getElementById('loc-num');
+const routeCurrent = document.getElementById('route-current');
+const routeName = document.getElementById('route-name');
+const progress = document.getElementById('progress');
+const hintToast = document.getElementById('hint-toast');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+
+// Set splash background
+splash.style.setProperty('--splash-bg', `url('${IMAGES.entrada}')`);
+
+// === Camera state ===
+let currentLayer = layerA;
+let nextLayer = layerB;
+let cam = { scale: 1, x: 0, y: 0 };
+let target = { scale: 1, x: 0, y: 0 };
+let currentLocId = null;
+let isTransitioning = false;
+let lastInteraction = Date.now();
+let tourStarted = false;
+
+// === Preload images ===
+async function preloadAll() {
+  const promises = ORDER.map(id => {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(id);
+      img.onerror = () => resolve(id);
+      img.src = IMAGES[id];
+    });
+  });
+  await Promise.all(promises);
+}
+
+// === Apply camera transform ===
+function applyTransform() {
+  const t = `translate(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px) scale(${cam.scale.toFixed(4)})`;
+  currentLayer.style.transform = t;
+  const nextOpacity = parseFloat(nextLayer.style.opacity) || 0;
+  if (nextOpacity > 0.01) {
+    nextLayer.style.transform = t;
+  }
+  updateHotspotsPosition();
+}
+
+// === Smooth tick ===
+function tick() {
+  const ease = 0.085;
+  cam.scale += (target.scale - cam.scale) * ease;
+  cam.x += (target.x - cam.x) * ease;
+  cam.y += (target.y - cam.y) * ease;
+  applyTransform();
+  requestAnimationFrame(tick);
+}
+
+// === Viewport size ===
+function viewportSize() {
+  return { w: viewer.clientWidth, h: viewer.clientHeight };
+}
+
+// === Focus on hotspot ===
+function focusOnHotspot(hx, hy, S) {
+  const { w, h } = viewportSize();
+  target.scale = S;
+  target.x = (0.5 - hx) * w * S;
+  target.y = (0.5 - hy) * h * S;
+}
+
+function resetCamera() {
+  target.scale = 1;
+  target.x = 0;
+  target.y = 0;
+}
+
+// === Wait ===
+function wait(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+// === Update UI (text only, no image change) ===
+function updateLocationUI(loc) {
+  locName.textContent = loc.name;
+  locDesc.textContent = loc.desc;
+  locNum.textContent = String(loc.num).padStart(2, '0');
+  routeCurrent.textContent = String(loc.num).padStart(2, '0');
+  routeName.textContent = loc.name;
+  progress.style.width = (loc.num / ORDER.length * 100) + '%';
+  currentLocId = loc.id;
+  
+  // Update nav buttons
+  const idx = ORDER.indexOf(loc.id);
+  prevBtn.disabled = idx === 0;
+  nextBtn.disabled = idx === ORDER.length - 1;
+  
+  // Update active states in panels (if open)
+  document.querySelectorAll('.map-node').forEach(n => {
+    n.classList.toggle('active', n.dataset.id === loc.id);
+  });
+  document.querySelectorAll('.place-item').forEach(p => {
+    p.classList.toggle('active', p.dataset.id === loc.id);
+  });
+  document.querySelectorAll('.map-row .info-name').forEach(n => {
+    n.style.color = n.dataset.id === loc.id ? 'var(--accent-bright)' : 'var(--fg)';
+  });
+}
+
+// === Render hotspots ===
+function renderHotspots(loc) {
+  hotspotsContainer.innerHTML = '';
+  loc.hotspots.forEach((hs, i) => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.dataset.x = hs.x;
+    el.dataset.y = hs.y;
+    el.dataset.target = hs.target;
+    el.innerHTML = `<div class="label">${hs.label}</div>`;
+    el.style.opacity = '0';
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerTransition(hs.target, hs.x, hs.y);
+    });
+    setTimeout(() => { el.style.opacity = '1'; }, 400 + i * 200);
+    hotspotsContainer.appendChild(el);
+  });
+  updateHotspotsPosition();
+}
+
+// === Update hotspot screen positions ===
+function updateHotspotsPosition() {
+  const { w, h } = viewportSize();
+  const nodes = hotspotsContainer.querySelectorAll('.hotspot');
+  nodes.forEach(node => {
+    const hx = parseFloat(node.dataset.x);
+    const hy = parseFloat(node.dataset.y);
+    const screenX = w / 2 + (hx - 0.5) * w * cam.scale + cam.x;
+    const screenY = h / 2 + (hy - 0.5) * h * cam.scale + cam.y;
+    node.style.left = screenX + 'px';
+    node.style.top = screenY + 'px';
+  });
+}
+
+// === Transition between locations ===
+async function triggerTransition(targetId, hx, hy) {
+  if (isTransitioning) return;
+  if (currentLocId === targetId) return;
+  isTransitioning = true;
+  lastInteraction = Date.now();
+  
+  // Fade out hotspots immediately
+  hotspotsContainer.querySelectorAll('.hotspot').forEach(h => {
+    h.style.opacity = '0';
+    h.style.pointerEvents = 'none';
+  });
+  
+  // Phase 1: Zoom into hotspot (~950ms)
+  focusOnHotspot(hx, hy, 2.4);
+  await wait(950);
+  
+  // Phase 2: Cross-fade to next image (~480ms)
+  const nextLoc = LOCATIONS.find(l => l.id === targetId);
+  nextLayer.style.backgroundImage = `url('${nextLoc.image}')`;
+  nextLayer.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
+  nextLayer.style.opacity = '1';
+  
+  await wait(480);
+  
+  // Swap layers
+  const tempLayer = currentLayer;
+  currentLayer = nextLayer;
+  nextLayer = tempLayer;
+  nextLayer.style.opacity = '0';
+  
+  // Update UI text & hotspots
+  updateLocationUI(nextLoc);
+  renderHotspots(nextLoc);
+  
+  // Phase 3: Pull camera back to default view (~1100ms)
+  resetCamera();
+  
+  await wait(1100);
+  isTransitioning = false;
+}
+
+// === Manual zoom ===
+function zoomBy(factor) {
+  if (isTransitioning) return;
+  const newScale = Math.max(1, Math.min(4, target.scale * factor));
+  const { w, h } = viewportSize();
+  const cx = -target.x / (w * Math.max(0.01, target.scale)) + 0.5;
+  const cy = -target.y / (h * Math.max(0.01, target.scale)) + 0.5;
+  target.scale = newScale;
+  target.x = (0.5 - cx) * w * newScale;
+  target.y = (0.5 - cy) * h * newScale;
+  lastInteraction = Date.now();
+}
+
+document.getElementById('zoom-in').addEventListener('click', () => zoomBy(1.35));
+document.getElementById('zoom-out').addEventListener('click', () => zoomBy(1 / 1.35));
+document.getElementById('zoom-reset').addEventListener('click', () => {
+  if (isTransitioning) return;
+  resetCamera();
+  lastInteraction = Date.now();
+});
+
+// === Drag pan ===
+let dragState = null;
+function onPointerDown(e) {
+  if (isTransitioning) return;
+  if (e.target.closest('.hotspot')) return;
+  if (e.target.closest('button')) return;
+  if (e.target.closest('.side-panel')) return;
+  const p = e.touches && e.touches.length === 1 ? e.touches[0] : e;
+  if (e.touches && e.touches.length > 1) return;
+  dragState = {
+    startX: p.clientX,
+    startY: p.clientY,
+    startCamX: target.x,
+    startCamY: target.y,
+    moved: false
+  };
+  lastInteraction = Date.now();
+  viewer.style.cursor = 'grabbing';
+}
+
+function onPointerMove(e) {
+  if (!dragState) return;
+  const p = e.touches && e.touches.length === 1 ? e.touches[0] : e;
+  if (e.touches && e.touches.length > 1) return;
+  const dx = p.clientX - dragState.startX;
+  const dy = p.clientY - dragState.startY;
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+  target.x = dragState.startCamX + dx;
+  target.y = dragState.startCamY + dy;
+  const { w, h } = viewportSize();
+  const maxX = w * Math.max(0, target.scale - 1) / 2 + 250;
+  const maxY = h * Math.max(0, target.scale - 1) / 2 + 250;
+  target.x = Math.max(-maxX, Math.min(maxX, target.x));
+  target.y = Math.max(-maxY, Math.min(maxY, target.y));
+  if (e.cancelable) e.preventDefault();
+}
+
+function onPointerUp(e) {
+  if (!dragState) return;
+  dragState = null;
+  viewer.style.cursor = '';
+  lastInteraction = Date.now();
+}
+
+viewer.addEventListener('mousedown', onPointerDown);
+window.addEventListener('mousemove', onPointerMove);
+window.addEventListener('mouseup', onPointerUp);
+viewer.addEventListener('touchstart', onPointerDown, { passive: false });
+window.addEventListener('touchmove', onPointerMove, { passive: false });
+window.addEventListener('touchend', onPointerUp);
+
+// === Wheel zoom ===
+viewer.addEventListener('wheel', (e) => {
+  if (isTransitioning) return;
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 1 / 1.18 : 1.18;
+  zoomBy(factor);
+}, { passive: false });
+
+// === Pinch zoom ===
+let pinchState = null;
+viewer.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    pinchState = {
+      dist: Math.hypot(dx, dy),
+      scale: target.scale,
+      startTargetX: target.x,
+      startTargetY: target.y,
+      midX: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+      midY: (e.touches[0].clientY + e.touches[1].clientY) / 2
+    };
+    dragState = null;
+  }
+}, { passive: false });
+
+viewer.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchState) {
+    e.preventDefault();
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const dist = Math.hypot(dx, dy);
+    const ratio = dist / Math.max(1, pinchState.dist);
+    const newScale = Math.max(1, Math.min(5, pinchState.scale * ratio));
+    
+    const { w, h } = viewportSize();
+    const rect = viewer.getBoundingClientRect();
+    const localX = pinchState.midX - rect.left - w / 2;
+    const localY = pinchState.midY - rect.top - h / 2;
+    
+    const imgX = (localX - pinchState.startTargetX) / Math.max(0.01, pinchState.scale) + w / 2;
+    const imgY = (localY - pinchState.startTargetY) / Math.max(0.01, pinchState.scale) + h / 2;
+    
+    target.scale = newScale;
+    target.x = localX - (imgX - w / 2) * newScale;
+    target.y = localY - (imgY - h / 2) * newScale;
+    
+    const maxX = w * Math.max(0, newScale - 1) / 2 + 200;
+    const maxY = h * Math.max(0, newScale - 1) / 2 + 200;
+    target.x = Math.max(-maxX, Math.min(maxX, target.x));
+    target.y = Math.max(-maxY, Math.min(maxY, target.y));
+    
+    lastInteraction = Date.now();
+  }
+}, { passive: false });
+
+viewer.addEventListener('touchend', (e) => {
+  if (e.touches.length < 2) {
+    pinchState = null;
+  }
+});
+
+// === Step nav (prev/next) ===
+function findHotspotTo(targetId) {
+  if (!currentLocId) return null;
+  const loc = LOCATIONS.find(l => l.id === currentLocId);
+  return loc.hotspots.find(h => h.target === targetId);
+}
+
+prevBtn.addEventListener('click', () => {
+  if (isTransitioning) return;
+  const idx = ORDER.indexOf(currentLocId);
+  if (idx > 0) {
+    const prev = ORDER[idx - 1];
+    const hs = findHotspotTo(prev);
+    triggerTransition(prev, hs ? hs.x : 0.5, hs ? hs.y : 0.85);
+  }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (isTransitioning) return;
+  const idx = ORDER.indexOf(currentLocId);
+  if (idx < ORDER.length - 1) {
+    const next = ORDER[idx + 1];
+    const hs = findHotspotTo(next);
+    triggerTransition(next, hs ? hs.x : 0.5, hs ? hs.y : 0.5);
+  }
+});
+
+// === Nav buttons ===
+document.querySelectorAll('[data-action]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const action = btn.dataset.action;
+    if (action === 'home') {
+      if (currentLocId !== 'entrada' && !isTransitioning) {
+        triggerTransition('entrada', 0.5, 0.5);
+      }
+    } else if (action === 'map') {
+      openPanel('map-panel');
+      renderMapNodes();
+    } else if (action === 'places') {
+      openPanel('places-panel');
+      renderPlacesList();
+    } else if (action === 'info') {
+      openPanel('info-panel');
+    } else if (action === 'fullscreen') {
+      toggleFullscreen();
+    }
+  });
+});
+
+// === Panels ===
+function openPanel(id) {
+  closePanels();
+  document.getElementById(id).classList.add('show');
+  document.getElementById('panel-overlay').classList.add('show');
+}
+function closePanels() {
+  document.querySelectorAll('.side-panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('panel-overlay').classList.remove('show');
+}
+document.getElementById('panel-overlay').addEventListener('click', closePanels);
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closePanels));
+
+// === Render map nodes ===
+function renderMapNodes() {
+  const container = document.getElementById('map-nodes');
+  container.innerHTML = '';
+  ORDER.forEach((id, i) => {
+    const loc = LOCATIONS.find(l => l.id === id);
+    const row = document.createElement('div');
+    row.className = 'map-row';
+    
+    const node = document.createElement('button');
+    node.className = 'map-node' + (id === currentLocId ? ' active' : '');
+    node.textContent = loc.num;
+    node.dataset.id = id;
+    node.title = loc.name;
+    node.addEventListener('click', () => {
+      if (id !== currentLocId && !isTransitioning) {
+        closePanels();
+        triggerTransition(id, 0.5, 0.5);
+      }
+    });
+    row.appendChild(node);
+    
+    if (i < ORDER.length - 1) {
+      const connector = document.createElement('div');
+      connector.className = 'map-connector';
+      row.appendChild(connector);
+    }
+    
+    const info = document.createElement('div');
+    info.style.cssText = 'flex: 1; padding-left: 0.4rem;';
+    info.innerHTML = `
+      <div class="info-name" data-id="${id}" style="font-size: 0.83rem; color: ${id === currentLocId ? 'var(--accent-bright)' : 'var(--fg)'}; font-family: 'Marcellus', serif; letter-spacing: 0.03em;">${loc.name}</div>
+      <div style="font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.4;">${loc.desc}</div>
+    `;
+    row.appendChild(info);
+    
+    container.appendChild(row);
+  });
+}
+
+// === Places list ===
+function renderPlacesList() {
+  const container = document.getElementById('places-list');
+  container.innerHTML = '';
+  ORDER.forEach(id => {
+    const loc = LOCATIONS.find(l => l.id === id);
+    const item = document.createElement('div');
+    item.className = 'place-item' + (id === currentLocId ? ' active' : '');
+    item.dataset.id = id;
+    item.innerHTML = `
+      <div class="num">${loc.num}</div>
+      <div class="info">
+        <div class="name">${loc.name}</div>
+        <div class="desc">${loc.desc}</div>
+      </div>
+      <i class="fa-solid fa-chevron-right" style="color: var(--muted-2); font-size: 0.7rem;"></i>
+    `;
+    item.addEventListener('click', () => {
+      if (id !== currentLocId && !isTransitioning) {
+        closePanels();
+        triggerTransition(id, 0.5, 0.5);
+      }
+    });
+    container.appendChild(item);
+  });
+}
+
+// === Fullscreen ===
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+// === Start tour ===
+document.getElementById('btn-start').addEventListener('click', async () => {
+  if (tourStarted) return;
+  tourStarted = true;
+  splash.classList.add('hide');
+  app.classList.add('show');
+  loading.classList.remove('hide');
+  
+  await preloadAll();
+  
+  const firstLoc = LOCATIONS.find(l => l.id === 'entrada');
+  currentLayer.style.backgroundImage = `url('${firstLoc.image}')`;
+  updateLocationUI(firstLoc);
+  renderHotspots(firstLoc);
+  
+  loading.classList.add('hide');
+  
+  hintToast.classList.add('show');
+  setTimeout(() => hintToast.classList.remove('show'), 5000);
+});
+
+// === Start render loop ===
+tick();
+
+// === Handle resize ===
+let resizeTimeout;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => {
+    if (target.scale === 1) {
+      target.x = 0;
+      target.y = 0;
+    }
+    updateHotspotsPosition();
+  }, 150);
+});
+
+viewer.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// === Keyboard navigation ===
+document.addEventListener('keydown', (e) => {
+  if (!tourStarted) return;
+  if (e.key === 'ArrowLeft') prevBtn.click();
+  else if (e.key === 'ArrowRight') nextBtn.click();
+  else if (e.key === '+' || e.key === '=') document.getElementById('zoom-in').click();
+  else if (e.key === '-') document.getElementById('zoom-out').click();
+  else if (e.key === '0') document.getElementById('zoom-reset').click();
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if (e.key === 'Escape') closePanels();
+});
+</script>
+</body>
+</html>
